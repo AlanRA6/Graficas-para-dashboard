@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightweight Charts - Ejemplo Simple</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            padding: 20px;
+            background: #f5f7fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+        }
+
+        h1 {
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 500px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .info-box h3 {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #27ae60;
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📈 Lightweight Charts</h1>
+        <p class="subtitle">Gráfico interactivo de trading con datos en tiempo real</p>
+        <div class="status">✓ Librería cargada correctamente</div>
+        
+        <div class="controls">
+            <button onclick="cambiarTipoGrafico('candlestick')">🕯️ Velas</button>
+            <button onclick="cambiarTipoGrafico('line')">📊 Línea</button>
+            <button onclick="cambiarTipoGrafico('area')">📉 Área</button>
+            <button onclick="cambiarTipoGrafico('bar')">📊 Barras OHLC</button>
+            <button onclick="cambiarTipoGrafico('histogram')">📊 Histograma</button>
+            <button onclick="agregarDato()">➕ Agregar Dato</button>
+            <button onclick="cambiarTema()">🌓 Tema Oscuro</button>
+        </div>
+
+        <div id="chart" class="chart-container"></div>
+
+        <div class="info-box">
+            <h3>💡 Interacciones disponibles:</h3>
+            <ul>
+                <li>🖱️ Arrastra para moverte por el gráfico</li>
+                <li>🔍 Usa la rueda del mouse para hacer zoom</li>
+                <li>📍 Haz clic y arrastra en la escala de precios para hacer zoom vertical</li>
+                <li>⌨️ Presiona Shift mientras arrastras para zoom horizontal</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- CDN de Lightweight Charts - versión específica que funciona -->
+    <script src="https://unpkg.com/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js"></script>
+    
+    <script>
+        let chart;
+        let series;
+        let datos = [];
+        let temaOscuro = false;
+        let tipoActual = 'candlestick';
+
+        // Función para generar datos de ejemplo
+        function generarDatos(cantidad) {
+            const data = [];
+            let precio = 100;
+            const hoy = new Date();
+            hoy.setDate(hoy.getDate() - cantidad);
+
+            for (let i = 0; i < cantidad; i++) {
+                const fecha = new Date(hoy);
+                fecha.setDate(fecha.getDate() + i);
+                const tiempo = fecha.toISOString().split('T')[0];
+
+                const cambio = (Math.random() - 0.5) * 8;
+                const apertura = precio;
+                const cierre = precio + cambio;
+                const alto = Math.max(apertura, cierre) + Math.random() * 4;
+                const bajo = Math.min(apertura, cierre) - Math.random() * 4;
+
+                data.push({
+                    time: tiempo,
+                    open: Math.round(apertura * 100) / 100,
+                    high: Math.round(alto * 100) / 100,
+                    low: Math.round(bajo * 100) / 100,
+                    close: Math.round(cierre * 100) / 100,
+                    value: Math.round(cierre * 100) / 100
+                });
+
+                precio = cierre;
+            }
+
+            return data;
+        }
+
+        // Generar datos iniciales
+        datos = generarDatos(60);
+
+        // Función para obtener opciones del gráfico
+        function obtenerOpcionesGrafico() {
+            return {
+                width: document.getElementById('chart').offsetWidth,
+                height: 500,
+                layout: {
+                    background: { 
+                        color: temaOscuro ? '#1e222d' : '#ffffff' 
+                    },
+                    textColor: temaOscuro ? '#d1d4dc' : '#191919',
+                },
+                grid: {
+                    vertLines: { 
+                        color: temaOscuro ? '#2b2b43' : '#f0f0f0' 
+                    },
+                    horzLines: { 
+                        color: temaOscuro ? '#2b2b43' : '#f0f0f0' 
+                    },
+                },
+                crosshair: {
+                    mode: LightweightCharts.CrosshairMode.Normal,
+                },
+                rightPriceScale: {
+                    borderColor: temaOscuro ? '#2b2b43' : '#e0e0e0',
+                },
+                timeScale: {
+                    borderColor: temaOscuro ? '#2b2b43' : '#e0e0e0',
+                    timeVisible: true,
+                    secondsVisible: false,
+                },
+            };
+        }
+
+        // Crear el gráfico inicial
+        function crearGrafico() {
+            const contenedor = document.getElementById('chart');
+            
+            // Limpiar el contenedor
+            contenedor.innerHTML = '';
+            
+            // Crear nuevo gráfico
+            chart = LightweightCharts.createChart(contenedor, obtenerOpcionesGrafico());
+            
+            // Agregar la serie según el tipo
+            agregarSerie(tipoActual);
+            
+            // Ajustar al contenido
+            chart.timeScale().fitContent();
+        }
+
+        // Agregar serie según el tipo
+        function agregarSerie(tipo) {
+            switch(tipo) {
+                case 'candlestick':
+                    series = chart.addCandlestickSeries({
+                        upColor: '#26a69a',
+                        downColor: '#ef5350',
+                        borderVisible: false,
+                        wickUpColor: '#26a69a',
+                        wickDownColor: '#ef5350',
+                    });
+                    series.setData(datos);
+                    break;
+                    
+                case 'line':
+                    series = chart.addLineSeries({
+                        color: '#2962FF',
+                        lineWidth: 2,
+                    });
+                    series.setData(datos.map(d => ({
+                        time: d.time,
+                        value: d.close
+                    })));
+                    break;
+                    
+                case 'area':
+                    series = chart.addAreaSeries({
+                        topColor: 'rgba(41, 98, 255, 0.4)',
+                        bottomColor: 'rgba(41, 98, 255, 0.0)',
+                        lineColor: '#2962FF',
+                        lineWidth: 2,
+                    });
+                    series.setData(datos.map(d => ({
+                        time: d.time,
+                        value: d.close
+                    })));
+                    break;
+                    
+                case 'bar':
+                    series = chart.addBarSeries({
+                        upColor: '#26a69a',
+                        downColor: '#ef5350',
+                    });
+                    series.setData(datos);
+                    break;
+            }
+        }
+
+        // Cambiar tipo de gráfico
+        function cambiarTipoGrafico(tipo) {
+            tipoActual = tipo;
+            crearGrafico();
+        }
+
+        // Agregar nuevo dato
+        function agregarDato() {
+            const ultimoDato = datos[datos.length - 1];
+            const ultimaFecha = new Date(ultimoDato.time);
+            ultimaFecha.setDate(ultimaFecha.getDate() + 1);
+            const nuevoTiempo = ultimaFecha.toISOString().split('T')[0];
+
+            const cambio = (Math.random() - 0.5) * 8;
+            const apertura = ultimoDato.close;
+            const cierre = apertura + cambio;
+            const alto = Math.max(apertura, cierre) + Math.random() * 4;
+            const bajo = Math.min(apertura, cierre) - Math.random() * 4;
+
+            const nuevoDato = {
+                time: nuevoTiempo,
+                open: Math.round(apertura * 100) / 100,
+                high: Math.round(alto * 100) / 100,
+                low: Math.round(bajo * 100) / 100,
+                close: Math.round(cierre * 100) / 100,
+                value: Math.round(cierre * 100) / 100
+            };
+
+            datos.push(nuevoDato);
+            
+            if (tipoActual === 'candlestick' || tipoActual === 'bar') {
+                series.update(nuevoDato);
+            } else {
+                series.update({
+                    time: nuevoTiempo,
+                    value: nuevoDato.close
+                });
+            }
+        }
+
+        // Cambiar tema
+        function cambiarTema() {
+            temaOscuro = !temaOscuro;
+            crearGrafico();
+        }
+
+        // Hacer responsive
+        window.addEventListener('resize', () => {
+            if (chart) {
+                chart.applyOptions({
+                    width: document.getElementById('chart').offsetWidth
+                });
+            }
+        });
+
+        // Inicializar el gráfico cuando la página esté lista
+        window.addEventListener('load', () => {
+            crearGrafico();
+        });
+    </script>
+</body>
+</html>

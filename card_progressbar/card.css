@@ -1,0 +1,109 @@
+:root {
+  --color-bg: #082563;
+  --color-card-bg: rgba(31,41,55, .4);
+  --color-text-primary: #fff;
+  --color-text-secondary: #949CA7;
+  --color-accent: #0d7aff;
+  --color-accent-dark: #0c2642;
+  --color-success: #16a34a;
+  --color-option-bg: #111C36;
+  --color-progress-bg: #e9ecef;
+  --color-select-hover-text: rgb(241, 239, 239);
+}
+
+/* --- ESTILOS --- */
+
+body {
+  background-color: var(--color-bg);
+  font-family: 'Poppins', sans-serif;
+}
+
+.sales-card {
+  background-color: var(--color-card-bg);
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.sales-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+}
+
+.sales-title {
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.sales-select {
+  width: auto;
+  font-size: 0.85rem;
+  border-radius: 10px;
+  cursor: pointer;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  border: none;
+}
+
+.sales-select:hover {
+  border: 1px solid;
+  border-color: var(--color-accent);
+  color: var(--color-select-hover-text);
+}
+
+.sales-select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px rgba(13, 122, 255, 0.3);
+  color: var(--color-text-primary);
+  background-color: var(--color-option-bg);
+}
+
+.sales-select option {
+  background-color: var(--color-option-bg);
+  color: var(--color-text-primary);
+  padding: 8px;
+}
+
+.sales-select option:hover {
+  background-color: var(--color-text-secondary); 
+}
+
+.sales-select option:checked {
+  background-color: transparent;
+  color: var(--color-accent);
+}
+
+.sales-percentage {
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.sub-percentage {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-success);
+  margin-top: 2.7%;
+  margin-left: auto;
+}
+
+.sales-subtitle {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.arrow-up {
+  color: var(--color-success);
+  font-weight: bold;
+}
+
+.progress {
+  background-color: var(--color-progress-bg);
+  border-radius: 10px;
+}
+
+.progress-bar {
+  background: linear-gradient(90deg, var(--color-accent-dark), var(--color-accent));
+  border-radius: 10px;
+}
